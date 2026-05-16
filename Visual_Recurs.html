@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Visualisasi Algoritma Rekursif & Backtracking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      .chess-board {
+        display: grid;
+        border: 2px solid #333;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      }
+      .chess-cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.5rem;
+        aspect-ratio: 1 / 1;
+      }
+      .cell-light {
+        background-color: #f3f4f6;
+      } /* gray-100 */
+      .cell-dark {
+        background-color: #9ca3af;
+      } /* gray-400 */
+
+      .fade-in {
+        animation: fadeIn 0.3s ease-in-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-800 font-sans min-h-screen">
+    <div class="max-w-5xl mx-auto p-4 md:p-8">
+      <!-- Header -->
+      <header class="text-center mb-10">
+        <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-2">
+          Visualisasi Rekursi & Backtracking
+        </h1>
+        <p class="text-slate-600">
+          Bab 10: Pemecahan masalah dengan paradigma "Divide & Conquer"
+        </p>
+      </header>
+
+      <!-- Navigation Tabs -->
+      <div
+        class="flex flex-wrap justify-center gap-2 mb-8 border-b-2 border-slate-200 pb-2"
+      >
+        <button
+          onclick="switchTab('nqueens')"
+          id="tab-nqueens"
+          class="px-6 py-2 rounded-t-lg font-semibold bg-indigo-600 text-white transition-colors"
+        >
+          1. N-Queens
+        </button>
+        <button
+          onclick="switchTab('knight')"
+          id="tab-knight"
+          class="px-6 py-2 rounded-t-lg font-semibold bg-white text-slate-600 hover:bg-slate-100 transition-colors"
+        >
+          2. Knight's Tour
+        </button>
+        <button
+          onclick="switchTab('knapsack')"
+          id="tab-knapsack"
+          class="px-6 py-2 rounded-t-lg font-semibold bg-white text-slate-600 hover:bg-slate-100 transition-colors"
+        >
+          3. Knapsack Target
+        </button>
+      </div>
+
+      <!-- CONTENT 1: N-QUEENS -->
+      <div id="view-nqueens" class="view-section fade-in">
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+          <h2 class="text-2xl font-bold mb-3 flex items-center gap-2">
+            👑 Masalah N-Queens
+          </h2>
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <p class="text-slate-600 mb-4">
+                <strong>Konsep:</strong> Menempatkan <em>N</em> buah Ratu catur
+                pada papan berukuran <em>N x N</em> sedemikian rupa sehingga
+                tidak ada dua Ratu yang saling menyerang. Ratu bisa menyerang
+                secara horizontal, vertikal, dan diagonal.
+              </p>
+              <p class="text-slate-600 mb-4">
+                <strong>Cara Kerja Backtracking:</strong> Algoritma akan
+                meletakkan ratu kolom demi kolom. Jika di suatu kolom tidak ada
+                baris yang aman, ia akan "mundur" (backtrack) ke kolom
+                sebelumnya dan memindahkan ratu tersebut ke posisi lain.
+              </p>
+
+              <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                <label class="block text-sm font-medium text-slate-700 mb-1"
+                  >Ukuran Papan (N):</label
+                >
+                <input
+                  type="number"
+                  id="nq-input"
+                  value="8"
+                  min="4"
+                  max="12"
+                  class="w-full p-2 border border-slate-300 rounded focus:ring-indigo-500 focus:border-indigo-500 mb-3"
+                />
+                <button
+                  onclick="runNQueens()"
+                  class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded transition-colors"
+                >
+                  Cari Solusi
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-col items-center justify-center">
+              <div
+                id="nq-board"
+                class="w-full max-w-[300px] md:max-w-[400px]"
+              ></div>
+              <p id="nq-msg" class="mt-4 font-semibold text-slate-700 h-6"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTENT 2: KNIGHT'S TOUR -->
+      <div id="view-knight" class="view-section hidden fade-in">
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+          <h2 class="text-2xl font-bold mb-3 flex items-center gap-2">
+            ♞ Masalah Tur Kuda (Knight's Tour)
+          </h2>
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <p class="text-slate-600 mb-4">
+                <strong>Konsep:</strong> Mencari rute perjalanan bidak Kuda
+                (langkah huruf L) sehingga ia bisa mengunjungi
+                <strong>semua kotak</strong> di papan catur tepat satu kali.
+              </p>
+              <p class="text-slate-600 mb-4">
+                <strong>Optimasi Heuristik Warnsdorff:</strong> Karena
+                kemungkinan langkahnya sangat banyak, jika murni backtracking,
+                program bisa hang. Di sini kita menggunakan trik: selalu
+                prioritaskan melangkah ke kotak yang memiliki
+                <em>"jalan keluar paling sedikit"</em> di langkah berikutnya.
+              </p>
+
+              <div
+                class="bg-slate-50 p-4 rounded-lg border border-slate-200 grid grid-cols-2 gap-3"
+              >
+                <div class="col-span-2">
+                  <label class="block text-sm font-medium text-slate-700 mb-1"
+                    >Ukuran Papan (N):</label
+                  >
+                  <input
+                    type="number"
+                    id="kt-n"
+                    value="8"
+                    min="5"
+                    max="10"
+                    class="w-full p-2 border border-slate-300 rounded mb-2"
+                  />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-1"
+                    >Baris Awal (0-N):</label
+                  >
+                  <input
+                    type="number"
+                    id="kt-row"
+                    value="0"
+                    min="0"
+                    class="w-full p-2 border border-slate-300 rounded"
+                  />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-1"
+                    >Kolom Awal (0-N):</label
+                  >
+                  <input
+                    type="number"
+                    id="kt-col"
+                    value="0"
+                    min="0"
+                    class="w-full p-2 border border-slate-300 rounded"
+                  />
+                </div>
+                <button
+                  onclick="runKnightTour()"
+                  class="col-span-2 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded transition-colors mt-2"
+                >
+                  Cari Rute Kuda
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-col items-center justify-center">
+              <div
+                id="kt-board"
+                class="w-full max-w-[300px] md:max-w-[400px]"
+              ></div>
+              <p id="kt-msg" class="mt-4 font-semibold text-slate-700 h-6"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTENT 3: KNAPSACK EXACT WEIGHT -->
+      <div id="view-knapsack" class="view-section hidden fade-in">
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+          <h2 class="text-2xl font-bold mb-3 flex items-center gap-2">
+            🎒 Masalah Knapsack (Subset Sum)
+          </h2>
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <p class="text-slate-600 mb-4">
+                <strong>Konsep:</strong> Diberikan sebuah tas dan kumpulan
+                barang dengan berat berbeda. Temukan kombinasi barang yang
+                jumlah beratnya <strong>sama persis</strong> dengan target yang
+                diinginkan.
+              </p>
+              <p class="text-slate-600 mb-4">
+                <strong>Cara Kerja Rekursi:</strong> Untuk setiap barang, fungsi
+                punya dua cabang pilihan: <em>"Masukkan ke tas"</em> atau
+                <em>"Jangan masukkan"</em>. Jika target mencapai 0, berarti
+                kombinasi yang pas telah ditemukan (Base Case).
+              </p>
+
+              <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                <label class="block text-sm font-medium text-slate-700 mb-1"
+                  >Berat Barang Tersedia (pisahkan dgn koma):</label
+                >
+                <input
+                  type="text"
+                  id="ks-items"
+                  value="2, 5, 6, 9, 12, 14, 20"
+                  class="w-full p-2 border border-slate-300 rounded mb-3"
+                />
+
+                <label class="block text-sm font-medium text-slate-700 mb-1"
+                  >Target Berat Tas:</label
+                >
+                <input
+                  type="number"
+                  id="ks-target"
+                  value="30"
+                  class="w-full p-2 border border-slate-300 rounded focus:ring-indigo-500 focus:border-indigo-500 mb-4"
+                />
+
+                <button
+                  onclick="runKnapsack()"
+                  class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded transition-colors"
+                >
+                  Periksa Kombinasi
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-col items-center justify-center p-4">
+              <div
+                class="w-full bg-slate-100 rounded-xl p-6 min-h-[200px] border-2 border-dashed border-slate-300 flex flex-col items-center justify-center relative"
+              >
+                <div
+                  class="absolute top-2 left-3 text-sm font-bold text-slate-400"
+                >
+                  Tas (Knapsack)
+                </div>
+                <div
+                  id="ks-result-items"
+                  class="flex flex-wrap justify-center gap-2 mt-4"
+                >
+                  <!-- Hasil barang akan muncul di sini -->
+                </div>
+                <p
+                  id="ks-msg"
+                  class="mt-6 font-bold text-lg text-slate-700 text-center"
+                >
+                  Tekan tombol untuk mencari
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+      // --- UI Navigation ---
+      function switchTab(tabId) {
+        // Hide all views
+        document
+          .querySelectorAll(".view-section")
+          .forEach((el) => el.classList.add("hidden"));
+        // Reset tab styles
+        const tabs = ["tab-nqueens", "tab-knight", "tab-knapsack"];
+        tabs.forEach((id) => {
+          const el = document.getElementById(id);
+          el.classList.remove("bg-indigo-600", "text-white");
+          el.classList.add("bg-white", "text-slate-600");
+        });
+
+        // Show selected view
+        document.getElementById("view-" + tabId).classList.remove("hidden");
+        // Highlight selected tab
+        const activeTab = document.getElementById("tab-" + tabId);
+        activeTab.classList.remove("bg-white", "text-slate-600");
+        activeTab.classList.add("bg-indigo-600", "text-white");
+
+        // Auto run demo on load tab
+        if (
+          tabId === "nqueens" &&
+          !document.getElementById("nq-board").innerHTML
+        )
+          runNQueens();
+        if (
+          tabId === "knight" &&
+          !document.getElementById("kt-board").innerHTML
+        )
+          runKnightTour();
+        if (
+          tabId === "knapsack" &&
+          document.getElementById("ks-result-items").innerHTML.trim() === ""
+        )
+          runKnapsack();
+      }
+
+      // Helper to draw board
+      function drawBoard(containerId, n, drawContentFn) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+        container.className = `chess-board w-full max-w-[400px] aspect-square grid grid-cols-${n}`;
+        container.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const cell = document.createElement("div");
+            // Alternating colors
+            if ((r + c) % 2 === 0) cell.classList.add("cell-light");
+            else cell.classList.add("cell-dark");
+            cell.classList.add("chess-cell");
+
+            const content = drawContentFn(r, c);
+            if (content) cell.innerHTML = content;
+
+            container.appendChild(cell);
+          }
+        }
+      }
+
+      // ==========================================
+      // 1. N-QUEENS LOGIC
+      // ==========================================
+      function runNQueens() {
+        const n = parseInt(document.getElementById("nq-input").value);
+        const msgEl = document.getElementById("nq-msg");
+
+        if (n < 4 && n !== 1) {
+          msgEl.innerText = "Tidak ada solusi untuk N < 4 (kecuali 1).";
+          msgEl.className = "mt-4 font-semibold text-red-500 h-6";
+          document.getElementById("nq-board").innerHTML = "";
+          return;
+        }
+
+        let board = new Array(n).fill(-1); // array 1D: indeks=kolom, value=baris
+
+        function isSafe(row, col) {
+          for (let i = 0; i < col; i++) {
+            if (
+              board[i] === row ||
+              Math.abs(board[i] - row) === Math.abs(i - col)
+            ) {
+              return false;
+            }
+          }
+          return true;
+        }
+
+        function solveRecursive(col) {
+          if (col >= n) return true; // Base case
+
+          for (let row = 0; row < n; row++) {
+            if (isSafe(row, col)) {
+              board[col] = row;
+              if (solveRecursive(col + 1)) return true;
+              board[col] = -1; // Backtrack
+            }
+          }
+          return false;
+        }
+
+        msgEl.innerText = "Mencari...";
+        // setTimeout to let UI update before heavy computation (though JS is single threaded)
+        setTimeout(() => {
+          if (solveRecursive(0)) {
+            msgEl.innerText = `Solusi ditemukan untuk ${n} Ratu!`;
+            msgEl.className = "mt-4 font-semibold text-green-600 h-6";
+            drawBoard("nq-board", n, (r, c) => {
+              return board[c] === r
+                ? '<span class="text-2xl md:text-3xl text-slate-800 drop-shadow-md">♛</span>'
+                : "";
+            });
+          } else {
+            msgEl.innerText = "Tidak ada solusi ditemukan.";
+            msgEl.className = "mt-4 font-semibold text-red-500 h-6";
+            document.getElementById("nq-board").innerHTML = "";
+          }
+        }, 10);
+      }
+
+      // ==========================================
+      // 2. KNIGHT'S TOUR LOGIC (With Warnsdorff)
+      // ==========================================
+      function runKnightTour() {
+        const n = parseInt(document.getElementById("kt-n").value);
+        const sR = parseInt(document.getElementById("kt-row").value);
+        const sC = parseInt(document.getElementById("kt-col").value);
+        const msgEl = document.getElementById("kt-msg");
+
+        if (sR < 0 || sR >= n || sC < 0 || sC >= n) {
+          msgEl.innerText = "Posisi awal di luar batas papan!";
+          msgEl.className = "mt-4 font-semibold text-red-500 h-6";
+          return;
+        }
+
+        if (n > 12) {
+          msgEl.innerText =
+            "Ukuran terlalu besar untuk divisualisasikan di browser.";
+          return;
+        }
+
+        // Create 2D Array initialized to -1
+        let board = Array.from({ length: n }, () => Array(n).fill(-1));
+        const rowMoves = [2, 1, -1, -2, -2, -1, 1, 2];
+        const colMoves = [1, 2, 2, 1, -1, -2, -2, -1];
+
+        function isSafe(r, c) {
+          return r >= 0 && r < n && c >= 0 && c < n && board[r][c] === -1;
+        }
+
+        // Warnsdorff's heuristic
+        function getDegree(r, c) {
+          let count = 0;
+          for (let i = 0; i < 8; i++) {
+            if (isSafe(r + rowMoves[i], c + colMoves[i])) count++;
+          }
+          return count;
+        }
+
+        function solveRecursive(currR, currC, moveI) {
+          if (moveI === n * n + 1) return true; // Base case (1-based index)
+
+          let nextMoves = [];
+          for (let i = 0; i < 8; i++) {
+            let nextR = currR + rowMoves[i];
+            let nextC = currC + colMoves[i];
+            if (isSafe(nextR, nextC)) {
+              nextMoves.push({
+                r: nextR,
+                c: nextC,
+                deg: getDegree(nextR, nextC),
+              });
+            }
+          }
+
+          // Sort moves based on degree (fewest onward moves first)
+          nextMoves.sort((a, b) => a.deg - b.deg);
+
+          for (let move of nextMoves) {
+            board[move.r][move.c] = moveI;
+            if (solveRecursive(move.r, move.c, moveI + 1)) return true;
+            board[move.r][move.c] = -1; // Backtrack
+          }
+          return false;
+        }
+
+        msgEl.innerText = "Memproses Rute (Heuristik Aktif)...";
+        msgEl.className = "mt-4 font-semibold text-blue-600 h-6";
+
+        setTimeout(() => {
+          board[sR][sC] = 1;
+          if (solveRecursive(sR, sC, 2)) {
+            msgEl.innerText = "Rute lengkap berhasil ditemukan!";
+            msgEl.className = "mt-4 font-semibold text-green-600 h-6";
+
+            // Adjust font size dynamically based on board size
+            let fontSize =
+              n > 8 ? "text-sm md:text-base" : "text-lg md:text-xl";
+
+            drawBoard("kt-board", n, (r, c) => {
+              return `<span class="${fontSize} font-mono">${board[r][c]}</span>`;
+            });
+          } else {
+            msgEl.innerText = "Tidak ada solusi dari posisi tersebut.";
+            msgEl.className = "mt-4 font-semibold text-red-500 h-6";
+            document.getElementById("kt-board").innerHTML = "";
+          }
+        }, 50);
+      }
+
+      // ==========================================
+      // 3. KNAPSACK EXACT TARGET LOGIC
+      // ==========================================
+      function runKnapsack() {
+        const target = parseInt(document.getElementById("ks-target").value);
+        const itemsInput = document.getElementById("ks-items").value;
+        const msgEl = document.getElementById("ks-msg");
+        const resultBox = document.getElementById("ks-result-items");
+
+        // Parsing input
+        const items = itemsInput
+          .split(",")
+          .map((x) => parseInt(x.trim()))
+          .filter((x) => !isNaN(x));
+
+        if (items.length === 0 || isNaN(target)) {
+          msgEl.innerText = "Input barang atau target tidak valid.";
+          msgEl.className = "mt-6 font-bold text-lg text-red-500 text-center";
+          resultBox.innerHTML = "";
+          return;
+        }
+
+        function solveRecursive(n, currentTarget, currentSubset) {
+          // Base Case 1: Sukses
+          if (currentTarget === 0)
+            return { found: true, subset: currentSubset };
+          // Base Case 2: Gagal
+          if (n === 0 || currentTarget < 0) return { found: false, subset: [] };
+
+          // Rekursi Cabang 1: Masukkan barang items[n-1]
+          let include = solveRecursive(n - 1, currentTarget - items[n - 1], [
+            ...currentSubset,
+            items[n - 1],
+          ]);
+          if (include.found) return include;
+
+          // Rekursi Cabang 2: Jangan masukkan barang items[n-1]
+          return solveRecursive(n - 1, currentTarget, currentSubset);
+        }
+
+        let result = solveRecursive(items.length, target, []);
+
+        resultBox.innerHTML = "";
+        if (result.found) {
+          msgEl.innerText = `Sukses! Total berat pas = ${target} pon.`;
+          msgEl.className = "mt-6 font-bold text-lg text-green-600 text-center";
+
+          // Animate showing items
+          result.subset.forEach((w, idx) => {
+            let div = document.createElement("div");
+            div.className = `w-14 h-14 bg-amber-200 border-2 border-amber-600 rounded shadow-md flex items-center justify-center font-bold text-amber-800 text-lg fade-in`;
+            div.style.animationDelay = `${idx * 0.1}s`;
+            div.innerHTML = `${w}<span class="text-xs ml-1">lb</span>`;
+            resultBox.appendChild(div);
+          });
+        } else {
+          msgEl.innerText = `Gagal. Tidak ada kombinasi yang pas menghasilkan ${target} pon.`;
+          msgEl.className = "mt-6 font-bold text-lg text-red-500 text-center";
+          resultBox.innerHTML = '<div class="text-4xl">❌</div>';
+        }
+      }
+
+      // Initialize First Tab on Load
+      window.onload = () => {
+        runNQueens();
+      };
+    </script>
+  </body>
+</html>
